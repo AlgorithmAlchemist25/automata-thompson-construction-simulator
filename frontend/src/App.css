@@ -389,39 +389,50 @@ button:disabled {
     width: 100%;
     height: 440px;
     min-height: 350px;
-    background: #0b1526;
-    border: 1px solid #293d58;
+    background: #f8fafc;
+    border: 1px solid #d5deea;
     border-radius: 9px;
     overflow: hidden;
 }
 
 .graph-canvas .react-flow {
-    background: #0b1526;
+    background: #f8fafc;
+}
+
+.nfa-start-marker {
+    position: absolute;
+    left: -25px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #2563eb;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
 }
 
 .graph-canvas .react-flow__controls,
 .graph-canvas .react-flow__controls-button {
-    background: #19283f;
-    color: white;
-    border-color: #344760;
-    fill: white;
+    background: #ffffff;
+    color: #334155;
+    border-color: #d5deea;
+    fill: #334155;
 }
 
 .graph-canvas .react-flow__controls-button:hover {
-    background: #2a3e58;
+    background: #eef4fa;
 }
 
 .graph-canvas .react-flow__minimap {
-    background: #19283f;
-    border: 1px solid #344760;
+    background: #ffffff;
+    border: 1px solid #d5deea;
 }
 
 .graph-canvas .react-flow__edge-text {
-    fill: #e5edf8;
+    fill: #334155;
 }
 
 .graph-canvas .react-flow__edge-textbg {
-    fill: #19283f;
+    fill: #ffffff;
 }
 
 .graph-legend {

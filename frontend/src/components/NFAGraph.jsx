@@ -6,7 +6,8 @@ import {
     Background,
     Controls,
     MiniMap,
-    MarkerType
+    MarkerType,
+    Position
 } from "@xyflow/react";
 
 import dagre from "@dagrejs/dagre";
@@ -17,10 +18,11 @@ const NODE_HEIGHT = 84;
 
 function createLayout(
     nfa,
+    displayedNFA,
     activeStates = [],
     previousSnapshot = null
 ) {
-    if (!nfa) {
+    if (!nfa || !displayedNFA) {
         return { nodes: [], edges: [] };
     }
 
@@ -59,14 +61,16 @@ function createLayout(
 
     const previousTransitionCount =
         previousSnapshot?.transitions?.length || 0;
+    const displayedStates = new Set(displayedNFA.states);
 
     // Create graph nodes
     const nodes = nfa.states.map((state) => {
 
         const position = graph.node(String(state));
 
-        const isStart = state === nfa.start_state;
-        const isFinal = state === nfa.accept_state;
+        const isVisible = displayedStates.has(state);
+        const isStart = state === displayedNFA.start_state;
+        const isFinal = state === displayedNFA.accept_state;
         const isActive = activeStates.includes(state);
 
         const isNew = previousSnapshot
@@ -80,19 +84,29 @@ function createLayout(
                 x: position.x - NODE_WIDTH / 2,
                 y: position.y - NODE_HEIGHT / 2,
             },
+            sourcePosition: Position.Right,
+            targetPosition: Position.Left,
 
             data: {
                 label: (
-                    <span>
-                        {isStart ? "→ " : ""}
-                        q{state}
-                    </span>
+                    <>
+                        {isVisible && (
+                            <>
+                                {isStart && (
+                                    <span className="nfa-start-marker">→</span>
+                                )}
+                                <span>q{state}</span>
+                            </>
+                        )}
+                    </>
                 ),
             },
 
             style: {
                 width: NODE_WIDTH,
                 height: NODE_HEIGHT,
+                opacity: isVisible ? 1 : 0,
+                pointerEvents: isVisible ? "auto" : "none",
                 borderRadius: "50%",
                 display: "flex",
                 justifyContent: "center",
@@ -101,7 +115,9 @@ function createLayout(
                 fontSize: "15px",
                 color: "#1e293b",
 
-                background: isActive
+                background: !isVisible
+                    ? "transparent"
+                    : isActive
                     ? "#facc15"
                     : isNew
                     ? "#fef3c7"
@@ -111,7 +127,9 @@ function createLayout(
                     ? "#dcfce7"
                     : "#ffffff",
 
-                border: isFinal
+                border: !isVisible
+                    ? "none"
+                    : isFinal
                     ? "5px double #16a34a"
                     : isActive
                     ? "3px solid #ca8a04"
@@ -121,7 +139,9 @@ function createLayout(
                     ? "3px solid #2563eb"
                     : "2px solid #2563eb",
 
-                boxShadow: isActive
+                boxShadow: !isVisible
+                    ? "none"
+                    : isActive
                     ? "0 0 12px rgba(250, 204, 21, 0.5)"
                     : "0 2px 8px rgba(15, 23, 42, 0.08)",
             },
@@ -129,7 +149,7 @@ function createLayout(
     });
 
     // Create graph transitions
-    const edges = nfa.transitions.map(
+    const edges = displayedNFA.transitions.map(
         (transition, index) => {
 
             const isNew = index >= previousTransitionCount;
@@ -142,7 +162,7 @@ function createLayout(
 
                 label: transition.symbol,
 
-                type: "default",
+                type: transition.from === transition.to ? "default" : "smoothstep",
 
                 markerEnd: {
                     type: MarkerType.ArrowClosed,
@@ -185,11 +205,13 @@ export default function NFAGraph({
 
     const { nodes, edges } = useMemo(
         () => createLayout(
+            nfa,
             displayedNFA,
             activeStates,
             constructionSnapshot ? previousSnapshot : null
         ),
         [
+            nfa,
             displayedNFA,
             activeStates,
             constructionSnapshot,
