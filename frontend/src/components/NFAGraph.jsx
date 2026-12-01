@@ -192,6 +192,7 @@ export default function NFAGraph({
         [
             displayedNFA,
             activeStates,
+            constructionSnapshot,
             previousSnapshot
         ]
     );

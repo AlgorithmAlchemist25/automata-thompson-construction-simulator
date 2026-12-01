@@ -16,7 +16,7 @@ def validate_regex(regex):
     expect_operand = True
     parentheses = 0
 
-    for char in expression:
+    for i, char in enumerate(expression):
 
         # Basic symbols and epsilon
         if char.isalnum() or char == "ε":
@@ -67,6 +67,11 @@ def validate_regex(regex):
             if expect_operand:
                 raise ValueError(
                     "Kleene Star '*' needs an expression before it."
+                )
+
+            if i > 0 and expression[i - 1] == "*":
+                raise ValueError(
+                    "Consecutive Kleene Star operators '*' are not allowed."
                 )
 
             expect_operand = False

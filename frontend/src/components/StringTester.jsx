@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { simulateNFA } from "../services/api";
 import {
     Play,
@@ -18,12 +18,6 @@ export default function StringTester({
     const [error, setError] = useState("");
     const [stepIndex, setStepIndex] = useState(0);
     const [loading, setLoading] = useState(false);
-
-    useEffect(() => {
-        setResult(null);
-        setStepIndex(0);
-        onActiveStatesChange([]);
-    }, [nfa]);
 
     const testString = async () => {
 

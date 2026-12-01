@@ -38,14 +38,14 @@ export default function Simulator() {
             return;
         }
 
-        if (currentStep >= steps.length - 1) {
-            setIsPlaying(false);
-            return;
-        }
-
         const timer = setTimeout(() => {
-            setCurrentStep((previous) => previous + 1);
+            const next = Math.min(currentStep + 1, steps.length - 1);
+            setCurrentStep(next);
             setActiveStates([]);
+
+            if (next >= steps.length - 1) {
+                setIsPlaying(false);
+            }
         }, 1200);
 
         return () => clearTimeout(timer);
@@ -75,6 +75,8 @@ export default function Simulator() {
     const handlePlayPause = () => {
         if (currentStep >= steps.length - 1) {
             setCurrentStep(0);
+            setIsPlaying(true);
+            return;
         }
 
         setIsPlaying((previous) => !previous);
@@ -273,6 +275,7 @@ export default function Simulator() {
 
                             <section className="tool-column">
                                 <StringTester
+                                    key={response.postfix}
                                     nfa={nfa}
                                     onActiveStatesChange={setActiveStates}
                                 />
